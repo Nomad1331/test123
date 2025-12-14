@@ -510,6 +510,103 @@ export const useGuilds = () => {
     }
   };
 
+  // Search for users to invite
+  const searchUsers = async (query: string) => {
+    if (!user || !myGuild || query.length < 2) return [];
+
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('user_id, hunter_name, avatar')
+        .ilike('hunter_name', `%${query}%`)
+        .neq('user_id', user.id)
+        .limit(10);
+
+      if (error) throw error;
+
+      // Filter out users already in the guild
+      const memberUserIds = guildMembers.map(m => m.user_id);
+      return (data || []).filter(u => !memberUserIds.includes(u.user_id));
+    } catch (error: any) {
+      console.error('Error searching users:', error);
+      return [];
+    }
+  };
+
+  // Send guild invite
+  const sendInvite = async (inviteeId: string, inviteeName: string) => {
+    if (!user || !myGuild) return false;
+
+    // Check if user has permission (elite or higher)
+    if (!myMembership || !['guild_master', 'vice_master', 'elite'].includes(myMembership.role)) {
+      toast({
+        variant: "destructive",
+        title: "Permission Denied",
+        description: "Only Elite members and above can invite hunters.",
+      });
+      return false;
+    }
+
+    try {
+      // Check if invite already exists
+      const { data: existing } = await supabase
+        .from('guild_invites')
+        .select('id')
+        .eq('guild_id', myGuild.id)
+        .eq('invitee_id', inviteeId)
+        .eq('status', 'pending')
+        .maybeSingle();
+
+      if (existing) {
+        toast({
+          variant: "destructive",
+          title: "Already Invited",
+          description: `${inviteeName} already has a pending invite.`,
+        });
+        return false;
+      }
+
+      // Check if user is already in a guild
+      const { data: existingMember } = await supabase
+        .from('guild_members')
+        .select('id')
+        .eq('user_id', inviteeId)
+        .maybeSingle();
+
+      if (existingMember) {
+        toast({
+          variant: "destructive",
+          title: "Already in Guild",
+          description: `${inviteeName} is already in a guild.`,
+        });
+        return false;
+      }
+
+      const { error } = await supabase
+        .from('guild_invites')
+        .insert({
+          guild_id: myGuild.id,
+          inviter_id: user.id,
+          invitee_id: inviteeId,
+        });
+
+      if (error) throw error;
+
+      toast({
+        title: "Invite Sent!",
+        description: `Guild invitation sent to ${inviteeName}.`,
+      });
+      return true;
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Invite Failed",
+        description: error.message || "Failed to send invite.",
+      });
+      return false;
+    }
+  };
+
   // Set up realtime subscription for messages
   useEffect(() => {
     if (!myGuild) return;
@@ -579,6 +676,8 @@ export const useGuilds = () => {
     sendMessage,
     acceptInvite,
     declineInvite,
+    searchUsers,
+    sendInvite,
     refreshGuilds: fetchGuilds,
     refreshMyGuild: fetchMyGuild,
   };

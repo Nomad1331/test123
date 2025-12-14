@@ -40,6 +40,12 @@ const ACCESS_ICONS: Record<string, React.ReactNode> = {
   invite_only: <UserPlus className="h-4 w-4" />,
 };
 
+interface SearchResult {
+  user_id: string;
+  hunter_name: string;
+  avatar: string;
+}
+
 const Guilds = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -58,10 +64,13 @@ const Guilds = () => {
     sendMessage,
     acceptInvite,
     declineInvite,
+    searchUsers,
+    sendInvite,
   } = useGuilds();
 
   const [activeTab, setActiveTab] = useState<string>(myGuild ? 'my-guild' : 'browse');
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [guildName, setGuildName] = useState('');
   const [guildDescription, setGuildDescription] = useState('');
   const [accessType, setAccessType] = useState<'public' | 'invite_only'>('public');
@@ -69,6 +78,9 @@ const Guilds = () => {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmDisband, setConfirmDisband] = useState(false);
   const [selectedMember, setSelectedMember] = useState<GuildMember | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Scroll to bottom of messages
@@ -103,6 +115,29 @@ const Guilds = () => {
       setMessageInput('');
     }
   };
+
+  // Search for users to invite
+  const handleSearch = async (query: string) => {
+    setSearchQuery(query);
+    if (query.length < 2) {
+      setSearchResults([]);
+      return;
+    }
+    setSearching(true);
+    const results = await searchUsers(query);
+    setSearchResults(results);
+    setSearching(false);
+  };
+
+  const handleInvite = async (inviteeId: string, inviteeName: string) => {
+    const success = await sendInvite(inviteeId, inviteeName);
+    if (success) {
+      // Remove from search results
+      setSearchResults(prev => prev.filter(u => u.user_id !== inviteeId));
+    }
+  };
+
+  const canInvite = myMembership && ['guild_master', 'vice_master', 'elite'].includes(myMembership.role);
 
   if (!user) {
     return (
@@ -289,6 +324,16 @@ const Guilds = () => {
                     </div>
 
                     <div className="pt-4 border-t border-border/30 space-y-2">
+                      {canInvite && (
+                        <Button
+                          variant="outline"
+                          className="w-full border-primary/50 text-primary hover:bg-primary/10"
+                          onClick={() => setInviteModalOpen(true)}
+                        >
+                          <UserPlus className="h-4 w-4 mr-2" />
+                          Invite Hunter
+                        </Button>
+                      )}
                       {myMembership?.role !== 'guild_master' && (
                         <Button
                           variant="outline"
@@ -604,6 +649,87 @@ const Guilds = () => {
           userId={selectedMember?.user_id || ''}
           hunterName={selectedMember?.hunter_name || ''}
         />
+
+        {/* Invite Hunter Modal */}
+        <Dialog open={inviteModalOpen} onOpenChange={(open) => {
+          setInviteModalOpen(open);
+          if (!open) {
+            setSearchQuery('');
+            setSearchResults([]);
+          }
+        }}>
+          <DialogContent className="border-primary/30 bg-card/95 backdrop-blur-sm">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 font-orbitron">
+                <UserPlus className="h-5 w-5 text-primary" />
+                Invite Hunter to Guild
+              </DialogTitle>
+              <DialogDescription>
+                Search for hunters by name to invite them to {myGuild?.name}.
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Search Hunter Name</label>
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  placeholder="Enter hunter name..."
+                  className="bg-background/50"
+                />
+              </div>
+              
+              <ScrollArea className="h-[250px] pr-4">
+                {searching ? (
+                  <div className="space-y-2">
+                    {[...Array(3)].map((_, i) => (
+                      <Skeleton key={i} className="h-14" />
+                    ))}
+                  </div>
+                ) : searchResults.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    {searchQuery.length < 2 
+                      ? 'Type at least 2 characters to search' 
+                      : 'No hunters found'
+                    }
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {searchResults.map((result) => (
+                      <div
+                        key={result.user_id}
+                        className="flex items-center justify-between p-3 rounded-lg bg-background/30 hover:bg-background/50 transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <HunterAvatar 
+                            avatar={result.avatar} 
+                            hunterName={result.hunter_name} 
+                            size="sm"
+                          />
+                          <span className="font-medium">{result.hunter_name}</span>
+                        </div>
+                        <Button
+                          size="sm"
+                          onClick={() => handleInvite(result.user_id, result.hunter_name)}
+                        >
+                          <Send className="h-4 w-4 mr-1" />
+                          Invite
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </ScrollArea>
+            </div>
+            
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setInviteModalOpen(false)}>
+                Close
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </main>
   );

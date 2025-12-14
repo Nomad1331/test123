@@ -2,6 +2,14 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [3.6.2] - 2025-12-14
+
+### Added
+- **Guild Invite System**: Elite members and above can now invite hunters to their guild directly from the app
+  - Search for hunters by name
+  - Send invites with one click
+  - No more manual Supabase entries required for invite-only guilds
+
 ## [3.6.1] - 2025-12-14
 
 ### Fixed
