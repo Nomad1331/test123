@@ -2,6 +2,29 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [3.6.0] - 2025-12-14
+
+### Added
+- **HunterAvatar Component**: New reusable component for consistent avatar display across the app
+  - Supports custom profile pictures (base64 images) and class emoji fallbacks
+  - Available in 4 sizes: sm, md, lg, xl
+
+### Changed
+- **Profile Pictures Everywhere**: Custom profile pictures now display correctly across all pages:
+  - Friends list shows actual profile pictures instead of first letter
+  - Leaderboard entries display hunter avatars
+  - Guild member list shows profile pictures
+  - Top-right user menu button shows profile picture
+  - Friend requests and search results show avatars
+
+### Technical
+- Created `src/components/HunterAvatar.tsx` - Reusable avatar component
+- Updated `src/pages/Friends.tsx` - Uses HunterAvatar for friends, requests, search
+- Updated `src/pages/Leaderboard.tsx` - Fetches and displays avatar in rankings
+- Updated `src/pages/Guilds.tsx` - Guild members now show avatars
+- Updated `src/components/UserMenu.tsx` - User button shows profile picture
+- Updated `src/hooks/useGuilds.ts` - GuildMember interface includes avatar
+
 ## [3.5.0] - 2025-12-14
 
 ### Added

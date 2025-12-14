@@ -26,6 +26,7 @@ export interface GuildMember {
   joined_at: string;
   contribution_xp: number;
   hunter_name?: string;
+  avatar?: string;
   level?: number;
   power?: number;
 }
@@ -157,7 +158,7 @@ export const useGuilds = () => {
         (members || []).map(async (member) => {
           const { data: profile } = await supabase
             .from('profiles')
-            .select('hunter_name')
+            .select('hunter_name, avatar')
             .eq('user_id', member.user_id)
             .maybeSingle();
 
@@ -174,6 +175,7 @@ export const useGuilds = () => {
           return {
             ...member,
             hunter_name: profile?.hunter_name || 'Unknown',
+            avatar: profile?.avatar,
             level: stats?.level || 1,
             power,
           } as GuildMember;

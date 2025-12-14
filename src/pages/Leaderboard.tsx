@@ -8,12 +8,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HunterProfileModal } from '@/components/HunterProfileModal';
+import { HunterAvatar } from '@/components/HunterAvatar';
 import { Trophy, Medal, Crown, Globe, Calendar, Target, User, TrendingUp, Swords, Flame, Sparkles, Shield, Star, Zap } from 'lucide-react';
 
 interface LeaderboardEntry {
   rank: number;
   userId: string;
   hunterName: string;
+  avatar?: string;
   level: number;
   totalXp: number;
   weeklyXp: number;
@@ -78,7 +80,7 @@ const Leaderboard = () => {
       // Fetch public profiles first
       const { data: publicProfiles, error: profilesError } = await supabase
         .from('profiles')
-        .select('user_id, hunter_name')
+        .select('user_id, hunter_name, avatar')
         .eq('is_public', true);
 
       if (profilesError) {
@@ -132,16 +134,18 @@ const Leaderboard = () => {
         return;
       }
 
-      // Create a map of user_id to hunter_name
-      const profileMap = new Map(publicProfiles?.map(p => [p.user_id, p.hunter_name]) || []);
+      // Create a map of user_id to profile data
+      const profileMap = new Map(publicProfiles?.map(p => [p.user_id, { name: p.hunter_name, avatar: p.avatar }]) || []);
 
       // Transform and calculate power
       let leaderboardData: LeaderboardEntry[] = (data || []).map((entry, index) => {
         const power = entry.strength + entry.agility + entry.intelligence + entry.vitality + entry.sense;
+        const profile = profileMap.get(entry.user_id);
         return {
           rank: index + 1,
           userId: entry.user_id,
-          hunterName: profileMap.get(entry.user_id) || 'Unknown Hunter',
+          hunterName: profile?.name || 'Unknown Hunter',
+          avatar: profile?.avatar,
           level: entry.level,
           totalXp: entry.total_xp,
           weeklyXp: entry.weekly_xp || 0,
@@ -415,6 +419,13 @@ const Leaderboard = () => {
                             <div className="flex items-center justify-center w-12">
                               {getRankIcon(entry.rank)}
                             </div>
+
+                            {/* Avatar */}
+                            <HunterAvatar 
+                              avatar={entry.avatar} 
+                              hunterName={entry.hunterName} 
+                              size="md"
+                            />
 
                             {/* Hunter Info */}
                             <div className="flex-1 min-w-0">

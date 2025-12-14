@@ -18,6 +18,7 @@ import {
   Globe, UserPlus, Star, Flame, Target, Eye
 } from 'lucide-react';
 import { HunterProfileModal } from '@/components/HunterProfileModal';
+import { HunterAvatar } from '@/components/HunterAvatar';
 import GuildChallengesPanel from '@/components/GuildChallengesPanel';
 
 const ROLE_COLORS: Record<string, string> = {
@@ -330,9 +331,11 @@ const Guilds = () => {
                             onClick={() => setSelectedMember(member)}
                           >
                             <div className="flex items-center gap-3">
-                              <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center">
-                                <span className="text-sm font-bold">{member.hunter_name?.charAt(0)}</span>
-                              </div>
+                              <HunterAvatar 
+                                avatar={member.avatar} 
+                                hunterName={member.hunter_name || 'Unknown'} 
+                                size="sm"
+                              />
                               <div>
                                 <p className="font-medium">{member.hunter_name}</p>
                                 <p className="text-xs text-muted-foreground">

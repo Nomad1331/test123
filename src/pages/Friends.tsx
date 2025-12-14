@@ -20,6 +20,7 @@ import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { HunterProfileModal } from '@/components/HunterProfileModal';
+import { HunterAvatar } from '@/components/HunterAvatar';
 
 const RANK_COLORS: Record<string, string> = {
   'E-Rank': 'text-slate-400',
@@ -203,14 +204,16 @@ const Friends = () => {
                 </span>
               </div>
               <div className="space-y-2">
-                {friendRequests.map((req) => (
-                  <div key={req.id} className="flex items-center justify-between bg-background/30 rounded-lg p-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center">
-                        <span className="font-bold">{req.requester_name.charAt(0)}</span>
+                  {friendRequests.map((req) => (
+                    <div key={req.id} className="flex items-center justify-between bg-background/30 rounded-lg p-3">
+                      <div className="flex items-center gap-3">
+                        <HunterAvatar 
+                          avatar={req.requester_avatar} 
+                          hunterName={req.requester_name} 
+                          size="md"
+                        />
+                        <span className="font-medium">{req.requester_name}</span>
                       </div>
-                      <span className="font-medium">{req.requester_name}</span>
-                    </div>
                     <div className="flex gap-2">
                       <Button
                         size="sm"
@@ -293,9 +296,11 @@ const Friends = () => {
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center border-2 border-primary/30">
-                            <span className="font-bold text-lg">{friend.hunter_name.charAt(0)}</span>
-                          </div>
+                          <HunterAvatar 
+                            avatar={friend.avatar} 
+                            hunterName={friend.hunter_name} 
+                            size="lg"
+                          />
                           <div>
                             <h3 className="font-semibold">{friend.hunter_name}</h3>
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -370,9 +375,11 @@ const Friends = () => {
                           className="flex items-center justify-between p-3 rounded-lg bg-background/30"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center">
-                              <span className="font-bold">{hunter.hunter_name.charAt(0)}</span>
-                            </div>
+                            <HunterAvatar 
+                              avatar={hunter.avatar} 
+                              hunterName={hunter.hunter_name} 
+                              size="md"
+                            />
                             <span className="font-medium">{hunter.hunter_name}</span>
                           </div>
                           {isFriend ? (

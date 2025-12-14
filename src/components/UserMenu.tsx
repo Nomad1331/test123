@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { HunterAvatar } from '@/components/HunterAvatar';
 import { User, LogOut, Globe, Lock, Cloud, CloudOff, KeyRound } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ChangePasswordModal } from './ChangePasswordModal';
@@ -55,20 +55,17 @@ export const UserMenu = () => {
     );
   }
 
-  const initials = cloudProfile?.hunter_name 
-    ? cloudProfile.hunter_name.slice(0, 2).toUpperCase()
-    : user.email?.slice(0, 2).toUpperCase() || 'HU';
-
   return (
     <>
       <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="relative h-9 w-9 rounded-full border border-primary/30">
-            <Avatar className="h-8 w-8">
-              <AvatarFallback className="bg-primary/20 text-primary text-xs font-bold">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+          <Button variant="ghost" className="relative h-9 w-9 rounded-full border border-primary/30 p-0">
+            <HunterAvatar 
+              avatar={cloudProfile?.avatar} 
+              hunterName={cloudProfile?.hunter_name || 'Hunter'} 
+              size="sm"
+              showBorder={false}
+            />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56" align="end" forceMount>
