@@ -2,6 +2,13 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [3.6.1] - 2025-12-14
+
+### Fixed
+- **Guild Creation RLS Bug**: Fixed "new row violates row-level security policy" error when creating invite-only guilds
+  - Guild masters can now add themselves as members during guild creation
+  - Updated RLS policy to allow: guild creators, public guild joins, and invited users
+
 ## [3.6.0] - 2025-12-14
 
 ### Added
